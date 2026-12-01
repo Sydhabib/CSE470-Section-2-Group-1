@@ -1,37 +1,31 @@
-# CampusSphere - Smart Campus Logistics & Peer Catalog
+# CampusSphere — Smart Campus Logistics, Academic & Peer Resource Platform
 
-CampusSphere is a web-based smart campus platform designed to streamline campus logistics, academic resource sharing, and student micro-services.
+**Course:** CSE470 (Software Engineering) | **Section:** 02 | **Group:** 01  
+**Faculty:** Nazmul Islam (`nazmul.islam1@bracu.ac.bd`)
 
----
+## Team Members & Assigned Modules
+- **Farzana Rahman Prity (`23301614`):** Module 1 — Peer Resource Exchange & Rental Logistics (`F1–F5`)
+- **Syed MD. Habibul Bashar (`22201739`):** Module 2 — Campus Facility Logistics, Attendance & Account Governance (`F6–F10`)
+- **Dilsad Reza Ornob (`22299159`):** Module 3 — Peer Tutoring Services & Handover Verification (`F11–F15`)
+- **Nazifa Islam Mouly (`21201608`):** Module 4 — Academic Operations & Online Examination Engine (`F16–F20`)
 
-## 🚀 Sprint 1 Deliverables & Features
+## Technology Stack & Architecture
+- **Architecture:** Strict Model-View-Controller (MVC) + Domain Services (`app/Services/`)
+- **Backend Framework:** Laravel 12 (PHP 8.2+)
+- **Frontend (View Layer):** Blade Templates, HTML5, CSS3, Bootstrap 5, Vanilla JS
+- **Database:** MySQL 8.0 / MariaDB (SQLite supported for local dev/testing) via Eloquent ORM
+- **Packages:** `simplesoftwareio/simple-qrcode` (QR graphic rendering for `F8`)
 
-### Peer Resource & Textbook Catalog
-* **Database Management:** Mysql integration via `campussphere_db`.
-* **Resource Listing (`resources.php`):** Allows students to list unused textbooks, lab gear, and study materials with title, category, description, price, and owner contact details.
-* **Database Integration:** Dynamically inserts and fetches listings directly from the MySQL database using optimized PHP queries.
-
----
-
-## 🛠️ Tech Stack & Environment
-
-* **Language:** PHP (Pure / Native PHP, no frameworks)
-* **Frontend:** HTML5, CSS3, JavaScript
-* **Database:** MySQL
-* **Local Server:** XAMPP (Apache & MySQL)
-* **Environment Path:** `D:\xampp\htdocs\campussphere`
-
----
-
-## 📂 Project Structure
-
-```text
-campussphere/
-├── controllers/      # Handlers for core logic
-├── models/           # Database models and schema logic
-├── views/            # UI components and templates
-├── config.php        # Database connection configuration
-├── index.php         # Primary application entry point
-├── resources.php     # Peer Resource Catalog listing and submission page
-├── LICENSE           # Project license
-└── README.md         # Project overview and documentation
+## Environment Requirements & Setup
+1. PHP >= 8.2 with `pdo_sqlite`, `pdo_mysql`, `gd`, `zip`, `mbstring`, and `openssl` enabled
+2. Composer 2.x
+3. Clone & run locally:
+   ```bash
+   git clone https://github.com/Sydhabib/CSE470-Section-2-Group-1.git
+   cd CSE470-Section-2-Group-1
+   composer install
+   copy .env.example .env
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan serve
+   ```
