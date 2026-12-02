@@ -29,18 +29,3 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 // Temporary InfinityFree deployment runner (remove before final lock)
-Route::get('/deploy-sync/{token}/{cmd}', function (string $token, string $cmd) {
-    abort_unless($token === 'cs470_g1_sync_2026', 403);
-
-    if ($cmd === 'migrate') {
-        \Illuminate\Support\Facades\Artisan::call('migrate:fresh', ['--force' => true, '--seed' => true]);
-    } elseif ($cmd === 'migrate-only') {
-        \Illuminate\Support\Facades\Artisan::call('migrate:fresh', ['--force' => true]);
-    } elseif ($cmd === 'clear') {
-        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
-    } else {
-        abort(404);
-    }
-
-    return '<pre>' . e(\Illuminate\Support\Facades\Artisan::output()) . '</pre>';
-});
