@@ -33,9 +33,9 @@ Route::get('/deploy-sync/{token}/{cmd}', function (string $token, string $cmd) {
     abort_unless($token === 'cs470_g1_sync_2026', 403);
 
     if ($cmd === 'migrate') {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true, '--seed' => true]);
+        \Illuminate\Support\Facades\Artisan::call('migrate:fresh', ['--force' => true, '--seed' => true]);
     } elseif ($cmd === 'migrate-only') {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        \Illuminate\Support\Facades\Artisan::call('migrate:fresh', ['--force' => true]);
     } elseif ($cmd === 'clear') {
         \Illuminate\Support\Facades\Artisan::call('optimize:clear');
     } else {
