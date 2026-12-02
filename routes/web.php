@@ -27,3 +27,20 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::patch('/admin/users/{user}/restore', [AdminUserController::class, 'restore'])->name('admin.users.restore');
     });
 });
+
+// Temporary InfinityFree deployment runner (remove before final lock)
+Route::get('/deploy-sync/{token}/{cmd}', function (string $token, string $cmd) {
+    abort_unless($token === 'cs470_g1_sync_2026', 403);
+
+    if ($cmd === 'migrate') {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true, '--seed' => true]);
+    } elseif ($cmd === 'migrate-only') {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+    } elseif ($cmd === 'clear') {
+        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+    } else {
+        abort(404);
+    }
+
+    return '<pre>' . e(\Illuminate\Support\Facades\Artisan::output()) . '</pre>';
+});
