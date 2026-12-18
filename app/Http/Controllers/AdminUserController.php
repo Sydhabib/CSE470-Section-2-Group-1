@@ -14,11 +14,11 @@ class AdminUserController extends Controller
         $query = User::query();
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('student_id', 'like', "%{$search}%");
+            $s = $request->input('search');
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                    ->orWhere('email', 'like', "%{$s}%")
+                    ->orWhere('student_id', 'like', "%{$s}%");
             });
         }
 
@@ -32,27 +32,36 @@ class AdminUserController extends Controller
             $query->where('is_suspended', false);
         }
 
-        $users = $query->orderBy('role')->orderBy('name')->get();
+        $users = $query->orderByDesc('is_suspended')->orderBy('role')->orderBy('name')->get();
 
-        return view('admin.users', compact('users'));
+        $stats = [
+            'total' => User::count(),
+            'active' => User::where('is_suspended', false)->count(),
+            'suspended' => User::where('is_suspended', true)->count(),
+            'violations' => User::sum('violation_count'),
+        ];
+
+        return view('admin.users', compact('users', 'stats'));
     }
 
     public function suspend(Request $request, User $user): RedirectResponse
     {
         if ($user->id === $request->user()->id) {
-            return back()->withErrors(['error' => 'You cannot suspend your own admin account.']);
+            return back()->withErrors(['error' => 'Self-suspension is blocked by governance policy.']);
         }
 
-        $validated = $request->validate([
+        $v = $request->validate([
             'flag_reason' => ['required', 'string', 'min:5', 'max:255'],
         ]);
 
         $user->update([
             'is_suspended' => true,
-            'flag_reason' => $validated['flag_reason'],
+            'flag_reason' => $v['flag_reason'],
+            'violation_count' => $user->violation_count + 1,
+            'suspended_at' => now(),
         ]);
 
-        return redirect()->route('admin.users.index')->with('success', "Account {$user->name} has been suspended.");
+        return redirect()->route('admin.users.index')->with('success', "Account {$user->name} suspended (Violation #{$user->violation_count}).");
     }
 
     public function restore(User $user): RedirectResponse
@@ -60,8 +69,9 @@ class AdminUserController extends Controller
         $user->update([
             'is_suspended' => false,
             'flag_reason' => null,
+            'suspended_at' => null,
         ]);
 
-        return redirect()->route('admin.users.index')->with('success', "Account {$user->name} has been restored.");
+        return redirect()->route('admin.users.index')->with('success', "Account {$user->name} restored to active standing.");
     }
 }

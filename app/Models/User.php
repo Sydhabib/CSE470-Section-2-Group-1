@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -17,6 +18,8 @@ class User extends Authenticatable
         'role',
         'is_suspended',
         'flag_reason',
+        'violation_count',
+        'suspended_at',
     ];
 
     protected $hidden = [
@@ -29,7 +32,13 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'is_suspended' => 'boolean',
+            'suspended_at' => 'datetime',
         ];
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(RoomBooking::class, 'booked_by');
     }
 
     public function isAdmin(): bool

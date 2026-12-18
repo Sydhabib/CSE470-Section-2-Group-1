@@ -23,22 +23,17 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-
             if (Auth::user()->is_suspended) {
                 $reason = Auth::user()->flag_reason ?? 'Policy violation.';
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
-
                 return back()->withErrors(['email' => "Account suspended. Reason: {$reason}"]);
             }
-
-            return redirect()->route('rooms.index');
+            return redirect()->route('dashboard');
         }
 
-        return back()->withErrors([
-            'email' => 'Invalid email or password.',
-        ])->onlyInput('email');
+        return back()->withErrors(['email' => 'Invalid email or password.'])->onlyInput('email');
     }
 
     public function logout(Request $request): RedirectResponse
@@ -46,7 +41,6 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
-        return redirect()->route('login');
+        return redirect()->route('landing');
     }
 }
