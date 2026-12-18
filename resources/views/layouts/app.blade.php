@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'CampusSphere') — Smart Campus Operations</title>
     <style>
         :root {
@@ -44,6 +45,7 @@
             width: var(--sb-w);
             flex-shrink: 0;
             background: var(--sb-bg);
+            -webkit-backdrop-filter: blur(16px);
             backdrop-filter: blur(16px);
             color: var(--text);
             display: flex;
@@ -51,6 +53,7 @@
             position: sticky;
             top: 0;
             height: 100vh;
+            height: 100dvh;
             border-right: 1px solid var(--line);
             transition: margin-left 0.24s ease, transform 0.24s ease;
             z-index: 50;
@@ -62,6 +65,7 @@
             position: fixed;
             inset: 0;
             background: rgba(2, 6, 23, 0.68);
+            -webkit-backdrop-filter: blur(3px);
             backdrop-filter: blur(3px);
             z-index: 40;
         }
@@ -183,9 +187,9 @@
             margin-bottom: 2px;
             line-height: 1.3;
         }
-        .sub-link { color: #e2e8f0; text-decoration: none; font-weight: 500; }
+        .sub-link { color: #e2e8f0; text-decoration: none; font-weight: 500; border: 1px solid transparent; }
         .sub-link:hover { background: var(--surface-hover); color: #fff; }
-        .sub-link.active { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+        .sub-link.active { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
         .sub-planned { color: var(--dim); cursor: default; }
 
         .pill { font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; letter-spacing: 0.04em; flex-shrink: 0; }
@@ -206,6 +210,7 @@
         .workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; }
         .topbar {
             background: rgba(8, 13, 26, 0.78);
+            -webkit-backdrop-filter: blur(14px);
             backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--line);
             padding: 13px 24px;
@@ -242,6 +247,7 @@
         /* Shared Glass Components (Compatible with Existing Views) */
         .card {
             background: var(--card);
+            -webkit-backdrop-filter: blur(12px);
             backdrop-filter: blur(12px);
             border: 1px solid var(--line);
             border-radius: 12px;
@@ -253,8 +259,10 @@
         .card-title { font-size: 15px; font-weight: 700; color: var(--ink); }
         .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
         .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
         .stat-box {
             background: var(--card);
+            -webkit-backdrop-filter: blur(12px);
             backdrop-filter: blur(12px);
             border: 1px solid var(--line);
             border-radius: 12px;
@@ -289,6 +297,7 @@
         }
         input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); }
         select option { background: #0b1120; color: #f8fafc; }
+        textarea { min-height: 70px; }
 
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         th {
@@ -315,6 +324,22 @@
         .alert-ok { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; }
         .alert-bad { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
 
+        .muted { color: var(--muted); font-size: 12px; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+        .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .row-actions form { display: inline-flex; gap: 6px; align-items: center; }
+        .row-actions input, .row-actions select { width: auto; min-width: 70px; padding: 5px 8px; }
+        .bar { height: 8px; border-radius: 6px; background: rgba(148,163,184,.18); overflow: hidden; }
+        .bar > span { display: block; height: 100%; background: var(--accent); }
+        .kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; font-size: 13px; }
+        .kv dt { color: var(--muted); }
+        .section-gap { margin-top: 14px; }
+        .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: 12px; }
+        .cal div { padding: 6px; border-radius: 6px; border: 1px solid var(--line); text-align: center; }
+        .cal .full { background: rgba(239,68,68,.15); } .cal .part { background: rgba(245,158,11,.14); } .cal .free { background: rgba(16,185,129,.12); }
+        .seat-grid { display: grid; gap: 3px; font-size: 10px; }
+        .seat-grid div { border: 1px solid var(--line); border-radius: 4px; padding: 3px; text-align: center; min-height: 30px; }
+
         @media (max-width: 960px) {
             .sidebar {
                 position: fixed;
@@ -325,14 +350,24 @@
             }
             .shell.sb-mobile-open .sidebar { transform: translateX(0); }
             .shell.sb-mobile-open .sb-backdrop { display: block; }
-            .grid-4, .grid-2 { grid-template-columns: 1fr; }
+            .grid-4, .grid-2, .grid-3 { grid-template-columns: 1fr; }
             .content { padding: 16px; }
             .topbar { padding: 12px 16px; }
         }
     </style>
+    @stack('head')
 </head>
 <body>
 <div class="shell" id="csShell">
+    <script>
+        (function () {
+            try {
+                if (!window.matchMedia('(max-width: 960px)').matches && localStorage.getItem('cs_sb_closed') === '1') {
+                    document.getElementById('csShell').classList.add('sb-collapsed');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <div class="sb-backdrop" id="csBackdrop"></div>
 
     <aside class="sidebar" id="csSidebar" aria-label="CampusSphere Modules">
@@ -358,162 +393,41 @@
 
             <div class="nav-section-label">Modules (Click to Expand)</div>
 
-            {{-- Module 1: User Verification & Access Control --}}
-            <div class="mod-group {{ request()->routeIs('admin.users.*') ? 'open' : '' }}">
-                <button type="button" class="mod-toggle" aria-expanded="{{ request()->routeIs('admin.users.*') ? 'true' : 'false' }}">
-                    <span class="mod-toggle-left">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        <span class="mod-name">1. Verification & Access</span>
-                    </span>
-                    <span class="mod-chev">&#9654;</span>
-                </button>
-                <div class="mod-items">
-                    <div class="sub-planned"><span>1. Institutional Email Restriction</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>2. Digital ID Verification</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>3. RBAC Permission Matrix</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>4. Trust & Reputation Engine</span><span class="pill pill-plan">SOON</span></div>
-                    @if(auth()->user()->isAdmin())
-                        <a href="{{ route('admin.users.index') }}" class="sub-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                            <span>5. Account Governance (F10)</span><span class="pill pill-live">LIVE</span>
-                        </a>
-                    @else
-                        <div class="sub-planned"><span>5. Account Governance (Admin)</span><span class="pill pill-plan">LOCKED</span></div>
-                    @endif
+            @php
+                $cu = auth()->user();
+                $currentRoute = request()->route()?->getName();
+                $highlightedRoutes = [];
+            @endphp
+            @foreach(config('campussphere.modules') as [$modName, $feats])
+                @php
+                    $isOpen = $currentRoute !== null && collect($feats)->contains(fn ($f) => $f[2] === $currentRoute);
+                @endphp
+                <div class="mod-group {{ $isOpen ? 'open' : '' }}">
+                    <button type="button" class="mod-toggle" aria-expanded="{{ $isOpen ? 'true' : 'false' }}">
+                        <span class="mod-toggle-left"><span class="mod-name">{{ $modName }}</span></span>
+                        <span class="mod-chev">&#9654;</span>
+                    </button>
+                    <div class="mod-items">
+                        @foreach($feats as [$no, $label, $routeName, $guard])
+                            @php
+                                $allowed = !$guard || ($guard === 'admin' ? $cu->isAdmin() : $cu->hasPermission($guard));
+                                $isActive = false;
+                                if ($allowed && $currentRoute !== null && $currentRoute === $routeName && !in_array($routeName, $highlightedRoutes, true)) {
+                                    $isActive = true;
+                                    $highlightedRoutes[] = $routeName;
+                                }
+                            @endphp
+                            @if($allowed)
+                                <a href="{{ route($routeName) }}" class="sub-link {{ $isActive ? 'active' : '' }}">
+                                    <span>{{ $no }}. {{ $label }}</span><span class="pill pill-live">LIVE</span>
+                                </a>
+                            @else
+                                <div class="sub-planned"><span>{{ $no }}. {{ $label }}</span><span class="pill pill-plan">LOCKED</span></div>
+                            @endif
+                        @endforeach
+                    </div>
                 </div>
-            </div>
-
-            {{-- Module 2: Peer-to-Peer Resource Exchange & Rental Logistics --}}
-            <div class="mod-group">
-                <button type="button" class="mod-toggle" aria-expanded="false">
-                    <span class="mod-toggle-left">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                        <span class="mod-name">2. Resource Exchange</span>
-                    </span>
-                    <span class="mod-chev">&#9654;</span>
-                </button>
-                <div class="mod-items">
-                    <div class="sub-planned"><span>6. Resource & Textbook Catalog</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>7. Real-Time Stock Tracker</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>8. Deposit & Fee Calculator</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>9. Pre-Rental Photo Checklist</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>10. Post-Rental Inspection</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>11. Condition Photo Hashing</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>12. 4-Digit PIN Handshake</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>13. Rental Calendar Booking</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>14. Deposit Hold & Release</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>15. Damage Dispute Audit Log</span><span class="pill pill-plan">SOON</span></div>
-                </div>
-            </div>
-
-            {{-- Module 3: Peer Tutoring & Academic Services --}}
-            <div class="mod-group">
-                <button type="button" class="mod-toggle" aria-expanded="false">
-                    <span class="mod-toggle-left">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        <span class="mod-name">3. Peer Tutoring</span>
-                    </span>
-                    <span class="mod-chev">&#9654;</span>
-                </button>
-                <div class="mod-items">
-                    <div class="sub-planned"><span>16. Micro-Tutoring Directory</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>17. Course Code Matching</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>18. Tutor Availability Grid</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>19. Session Booking & Confirm</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>20. Tutor Rating & Feedback</span><span class="pill pill-plan">SOON</span></div>
-                </div>
-            </div>
-
-            {{-- Module 4: Academic Operations & Examination Engine --}}
-            <div class="mod-group">
-                <button type="button" class="mod-toggle" aria-expanded="false">
-                    <span class="mod-toggle-left">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                        <span class="mod-name">4. Academic & Exams</span>
-                    </span>
-                    <span class="mod-chev">&#9654;</span>
-                </button>
-                <div class="mod-items">
-                    <div class="sub-planned"><span>21. Tagged Question Bank</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>22. Rule-Based Exam Builder</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>23. Timed Auto-Save Engine</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>24. Session Resume Recovery</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>25. Objective Auto-Grading</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>26. Short-Answer Rubric Grader</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>27. Instructor Score Override</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>28. Tab-Switch Detection</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>29. Similarity Checker (PHP)</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>30. Performance Analytics</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>31. Re-Evaluation Workflow</span><span class="pill pill-plan">SOON</span></div>
-                </div>
-            </div>
-
-            {{-- Module 5: Campus Logistics & Facility Administration --}}
-            <div class="mod-group {{ request()->routeIs('rooms.*', 'bookings.*') ? 'open' : '' }}">
-                <button type="button" class="mod-toggle" aria-expanded="{{ request()->routeIs('rooms.*', 'bookings.*') ? 'true' : 'false' }}">
-                    <span class="mod-toggle-left">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h1"/><path d="M14 9h1"/><path d="M9 13h1"/><path d="M14 13h1"/></svg>
-                        <span class="mod-name">5. Facility Logistics</span>
-                    </span>
-                    <span class="mod-chev">&#9654;</span>
-                </button>
-                <div class="mod-items">
-                    <a href="{{ route('rooms.index') }}" class="sub-link {{ request()->routeIs('rooms.*') ? 'active' : '' }}">
-                        <span>32. Room Availability (F6)</span><span class="pill pill-live">LIVE</span>
-                    </a>
-                    <a href="{{ route('bookings.index') }}" class="sub-link {{ request()->routeIs('bookings.*') ? 'active' : '' }}">
-                        <span>33. Conflict-Free Booking (F7)</span><span class="pill pill-live">LIVE</span>
-                    </a>
-                    <div class="sub-planned"><span>34. Timetable Generator</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>35. Exam Seat Plan Generator</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>36. QR Attendance Verification</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>37. Consultation Scheduling</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>38. AV Equipment Lending Log</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>39. Overdue Late Fee Engine</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>40. Maintenance Reporting</span><span class="pill pill-plan">SOON</span></div>
-                </div>
-            </div>
-
-            {{-- Module 6: Campus Transit & Fleet Operations --}}
-            <div class="mod-group">
-                <button type="button" class="mod-toggle" aria-expanded="false">
-                    <span class="mod-toggle-left">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 11h18"/><circle cx="7.5" cy="15.5" r="1"/><circle cx="16.5" cy="15.5" r="1"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>
-                        <span class="mod-name">6. Campus Transit</span>
-                    </span>
-                    <span class="mod-chev">&#9654;</span>
-                </button>
-                <div class="mod-items">
-                    <div class="sub-planned"><span>41. Shuttle Route Directory</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>42. Fleet Vehicle Tracker</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>43. Occupancy Capacity Monitor</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>44. Stop-by-Stop ETA Engine</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>45. Driver Shift Scheduler</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>46. Delay & Emergency Alerts</span><span class="pill pill-plan">SOON</span></div>
-                </div>
-            </div>
-
-            {{-- Module 7: Governance, Messaging & Analytical Reporting --}}
-            <div class="mod-group">
-                <button type="button" class="mod-toggle" aria-expanded="false">
-                    <span class="mod-toggle-left">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-                        <span class="mod-name">7. Governance & Reports</span>
-                    </span>
-                    <span class="mod-chev">&#9654;</span>
-                </button>
-                <div class="mod-items">
-                    <div class="sub-planned"><span>47. Booking-Linked Messaging</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>48. Double-Entry Token Ledger</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>49. Escrow Hold & Release</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>50. Dispute Arbitration Panel</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>51. Notice Broadcast Engine</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>52. Safety & Misconduct Tool</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>53. Club Proposal Workflow</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>54. Utilization Analytics</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>55. Immutable Audit Logger</span><span class="pill pill-plan">SOON</span></div>
-                    <div class="sub-planned"><span>56. Semester PDF Exporter</span><span class="pill pill-plan">SOON</span></div>
-                </div>
-            </div>
+            @endforeach
 
             <div class="nav-section-label">System</div>
             <a href="{{ route('landing') }}" class="nav-link">
@@ -527,13 +441,13 @@
         <div class="sb-footer">
             <div class="id-card">
                 <div style="min-width:0;">
-                    <div class="id-name">{{ auth()->user()->name }}</div>
+                    <div class="id-name">{{ $cu->name }}</div>
                     <div class="id-meta">
                         <span class="status-dot"></span>
-                        <span>{{ auth()->user()->student_id ?? 'STAFF-ID' }}</span>
+                        <span>{{ $cu->student_id ?? 'STAFF-ID' }}</span>
                     </div>
                 </div>
-                <span class="role-tag">{{ auth()->user()->role }}</span>
+                <span class="role-tag">{{ $cu->role }}</span>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -545,7 +459,7 @@
     <div class="workspace">
         <header class="topbar">
             <div class="topbar-left">
-                <button type="button" class="sb-toggle" id="csToggleBtn" title="Toggle Menu" aria-label="Toggle sidebar">
+                <button type="button" class="sb-toggle" id="csToggleBtn" title="Toggle Menu" aria-label="Toggle sidebar" aria-controls="csSidebar" aria-expanded="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
                 <div style="min-width:0;">
@@ -583,12 +497,12 @@
         var backdrop = document.getElementById('csBackdrop');
         var mq = window.matchMedia('(max-width: 960px)');
 
-        function applySavedDesktopState() {
-            try {
-                if (!mq.matches && localStorage.getItem('cs_sb_closed') === '1') {
-                    shell.classList.add('sb-collapsed');
-                }
-            } catch (e) {}
+        function syncToggleAria() {
+            if (!toggleBtn) return;
+            var expanded = mq.matches
+                ? shell.classList.contains('sb-mobile-open')
+                : !shell.classList.contains('sb-collapsed');
+            toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         }
 
         function toggleSidebar() {
@@ -598,6 +512,7 @@
                 var isClosed = shell.classList.toggle('sb-collapsed');
                 try { localStorage.setItem('cs_sb_closed', isClosed ? '1' : '0'); } catch (e) {}
             }
+            syncToggleAria();
         }
 
         function closeSidebar() {
@@ -607,12 +522,19 @@
                 shell.classList.add('sb-collapsed');
                 try { localStorage.setItem('cs_sb_closed', '1'); } catch (e) {}
             }
+            syncToggleAria();
         }
 
-        applySavedDesktopState();
+        syncToggleAria();
+        if (mq.addEventListener) mq.addEventListener('change', syncToggleAria);
         if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
         if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
-        if (backdrop) backdrop.addEventListener('click', function () { shell.classList.remove('sb-mobile-open'); });
+        if (backdrop) {
+            backdrop.addEventListener('click', function () {
+                shell.classList.remove('sb-mobile-open');
+                syncToggleAria();
+            });
+        }
 
         document.querySelectorAll('.mod-toggle').forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -623,5 +545,6 @@
         });
     })();
 </script>
+@stack('scripts')
 </body>
 </html>

@@ -128,5 +128,6 @@ class DatabaseSeeder extends Seeder
                 'status' => 'confirmed',
             ]
         );
+        $this->call(CampusDemoSeeder::class);
     }
 }

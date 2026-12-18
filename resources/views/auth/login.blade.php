@@ -140,7 +140,7 @@
     </form>
 
     <div class="foot">
-        Need access or forgot your password? Contact your campus administrator.
+        New here? <a href="{{ route('register') }}">Create an account with your institutional email</a>.<br>Forgot your password? Contact your campus administrator.
     </div>
 </div>
 </body>
